@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 @MainActor var failures = 0
 
@@ -42,6 +42,29 @@ import Foundation
         try text.write(to: url, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -60 * minutesOld)], ofItemAtPath: url.path)
         return url
+    }
+
+    func writePicture(_ path: String) throws {
+        let image = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 200, pixelsHigh: 100, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        try save(image.representation(using: .png, properties: [:])!, to: path)
+    }
+
+    func writePDF(_ path: String, _ text: String) throws {
+        let data = NSMutableData()
+        var page = CGRect(x: 0, y: 0, width: 600, height: 400)
+        let context = CGContext(consumer: CGDataConsumer(data: data)!, mediaBox: &page, nil)!
+        context.beginPDFPage(nil)
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+        (text as NSString).draw(in: page, withAttributes: [.font: NSFont.systemFont(ofSize: 14)])
+        context.endPDFPage()
+        context.closePDF()
+        try save(data as Data, to: path)
+    }
+
+    private func save(_ data: Data, to path: String) throws {
+        let url = home.appendingPathComponent(path)
+        try data.write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -3_600)], ofItemAtPath: url.path)
     }
 
     func has(_ path: String) -> Bool { FileManager.default.fileExists(atPath: home.appendingPathComponent(path).path) }

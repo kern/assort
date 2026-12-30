@@ -50,6 +50,7 @@ if not is_claude and arguments == ["app-server"]:
             models = [] if fault == "models" else [
                 {"model": "gpt-6.3-astra", "displayName": "GPT-6.3-Astra", "supportedReasoningEfforts": efforts, "isDefault": True},
                 {"model": "gpt-6.2-sol", "displayName": "GPT-6.2-Sol", "supportedReasoningEfforts": efforts},
+                {"model": "gpt-6.1-terra", "displayName": "GPT-6.1 Terra", "supportedReasoningEfforts": efforts},
                 {"model": "secret", "displayName": "Secret", "hidden": True}]
             print(json.dumps({"method": "noise"}), flush=True)
             print(json.dumps({"id": 2, "result": {"data": models}}), flush=True)

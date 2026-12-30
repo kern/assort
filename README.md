@@ -70,7 +70,7 @@ Press **Settings…** in the panel to change any of these:
 
 | Setting | Default |
 | --- | --- |
-| Model | Claude Sonnet, or GPT Sol if you only have Codex. Lists every model your account offers |
+| Model | Claude Sonnet, or GPT Terra if you only have Codex. Lists every model your account offers |
 | Folders to sort | Desktop, Downloads, and your screenshots folder if it's somewhere else |
 | Keep topics in | `~/Documents/Assort` |
 | Run every | 24 hours |
@@ -98,6 +98,7 @@ Press **Settings…** in the panel to change any of these:
 | --- | --- |
 | Find | Lists files directly inside your folders that are old enough. Skips folders, unfinished downloads and files still being written |
 | Copy | Puts copies in a temporary folder, with examples from each topic. On the same disk this is instant and takes no space |
+| Preview | Reads the start of each PDF, Word and text file, and makes a small picture of images and scans, so the agent rarely needs to open anything |
 | Ask | Runs `claude -p` or `codex exec` once per 25 files, limited to reading that folder |
 | Check | Ignores anything that isn't a valid answer about a listed file. Keeps file types, and cleans up names |
 | Move | Moves the file, or adds it to your review list. If a name is taken, adds a number |
@@ -136,6 +137,7 @@ make clean   # remove build output
 | `Sources/Policy.swift` | Decides which files to sort, and which names to accept |
 | `Sources/Filer.swift` | Finds, moves and puts back files |
 | `Sources/Workspace.swift` | Prepares what the agent sees, and the request |
+| `Sources/Preview.swift` | Pulls text and pictures out of files for the agent |
 | `Sources/Agent.swift` | Claude Code and Codex |
 | `Sources/Command.swift` | Finds and runs command-line tools |
 | `Sources/PanelView.swift` | The panel |

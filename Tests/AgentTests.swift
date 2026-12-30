@@ -12,7 +12,7 @@ import Foundation
         let model = await mac.model()
         check(model.agents.map(\.id) == ["Claude Code", "Codex"], "agents: both shown when both are installed")
         check(model.agents[0].models.map(\.name) == ["Opus 5.6", "Sonnet 5.6", "Haiku 4.5"], "models: come from Claude Code")
-        check(model.agents[1].models.map(\.name) == ["GPT-6.3-Astra", "GPT-6.2-Sol"], "models: come from Codex, without hidden ones")
+        check(model.agents[1].models.map(\.name) == ["GPT-6.3-Astra", "GPT-6.2-Sol", "GPT-6.1 Terra"], "models: come from Codex, without hidden ones")
         check(model.model?.name == "Sonnet 5.6" && model.effort == "low", "models: Sonnet on its lowest effort by default")
 
         try mac.write("Desktop/a.txt", "topic: Travel")
@@ -35,6 +35,18 @@ import Foundation
 
         let next = await mac.model()
         check(next.agent?.id == "Codex" && next.model?.name == "GPT-6.2-Sol" && next.effort == "high", "models: your choice is remembered")
+        check(Codex().standard(next.agents[1].models)?.name == "GPT-6.1 Terra" && Codex().standard([AgentModel(id: "new", name: "New")])?.id == "new", "models: Terra for Codex by default, or whatever there is")
+
+        // Codex can't open PDFs or iPhone photos by itself, so it must be given what's in them.
+        try mac.writePicture("Desktop/Beach photo.png")
+        try mac.writePDF("Desktop/Lease agreement.pdf", "Lease for 12 Oak Street, signed by both parties, starting on the first of January 2027 for one year")
+        try mac.writePDF("Desktop/Scanned letter.pdf", "")
+        await next.sortNow()?.value
+        let rich = mac.calls.last
+        let pictures = rich?.arguments.filter { $0.hasPrefix("--image=") } ?? []
+        check(rich?.request.contains("Lease for 12 Oak Street") == true, "codex: gets the text of a PDF")
+        check(pictures.count == 2 && rich?.seen["./previews"]?.count == 2, "codex: gets pictures of photos and scans, but not of files with text")
+        check(rich?.request.contains(#""pictureNumber":2"#) == true, "codex: is told which picture is which")
         try FileManager.default.removeItem(at: mac.bin.appendingPathComponent("codex"))
         await next.findAgents()
         check(next.agents.map(\.id) == ["Claude Code"] && next.model?.name == "Sonnet 5.6", "agents: falls back when one is uninstalled")
@@ -82,7 +94,12 @@ import Foundation
         check(Date().timeIntervalSince(started) < 15 && !model.isWorking && model.message == nil && mac.has("Desktop/a.txt"), "stop: ends the agent, quietly")
         check(!FileManager.default.fileExists(atPath: folder), "stop: removes the temporary folder")
         try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let parent = URL(fileURLWithPath: folder).deletingLastPathComponent()
+        let inUse = parent.appendingPathComponent("io.kern.assort-run-\(getppid())-test"), dead = parent.appendingPathComponent("io.kern.assort-run-99999999-test")
+        for url in [inUse, dead] { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
         Workspace.removeLeftovers()
-        check(!FileManager.default.fileExists(atPath: folder), "stop: clears up after a crash")
+        check(![folder, dead.path].contains(where: FileManager.default.fileExists), "stop: clears up after a crash")
+        check(FileManager.default.fileExists(atPath: inUse.path), "stop: leaves folders another copy is using")
+        try FileManager.default.removeItem(at: inUse)
     }
 }

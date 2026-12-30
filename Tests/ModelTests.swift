@@ -24,7 +24,7 @@ import Foundation
         let call = mac.calls.last
         check(call?.seen["./inbox"]?.contains { $0.hasSuffix(" a.txt") } == true, "sees: the waiting files")
         check(call?.seen["./topics/Recipes"] == ["bread.txt"], "sees: what's in each topic, but not secrets, instructions or huge files")
-        check(call?.request.contains(#"{"description":"W-2s, 1099s and receipts for my 2026 return","name":"2026 Taxes"}"#) == true, "sees: your topic descriptions")
+        check(call?.request.contains(#"{"description":"W-2s, 1099s and receipts for my 2026 return","examples":[],"name":"2026 Taxes"}"#) == true, "sees: your topic descriptions")
         check(call?.request.contains("bank.example") == true && call?.request.contains("abc123") == false, "sees: the site a file came from, not the whole link")
         check(call?.request.contains("server.pem") == false && mac.has("Desktop/server.pem"), "sees: never keys or passwords")
         check(call?.seen["./inbox"]?.count == 1 && call?.request.contains("big.txt") == true && FileManager.default.fileExists(atPath: big.path), "sees: only the name of a file that's too large")

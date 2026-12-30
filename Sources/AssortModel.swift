@@ -215,7 +215,7 @@ final class AssortModel: ObservableObject {
 
     private func ask(_ installed: InstalledAgent, model: AgentModel, effort: String?, about files: [WaitingFile], settings: Settings) async throws -> Plan {
         // Copying can take a moment, so keep it off the main thread.
-        let workspace = try await Task.detached { try Workspace(files: files, topics: settings.topics, settings: settings) }.value
+        let workspace = try await Task.detached { try await Workspace(files: files, topics: settings.topics, settings: settings) }.value
         defer { workspace.remove() }
         let result = try await Command(tool: installed.tool, arguments: installed.agent.arguments(model: model, effort: effort, workspace: workspace),
                                        input: workspace.request, folder: workspace.folder, timeLimit: max(10, settings.timeLimit.seconds)).run()

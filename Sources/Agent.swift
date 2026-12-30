@@ -152,7 +152,8 @@ struct Codex: Agent {
     }
 
     func standard(_ models: [AgentModel]) -> AgentModel? {
-        models.first { $0.id.contains("sol") } ?? models.first
+        // As accurate as Sol in our tests, and quicker. Luna is overconfident about odd files.
+        ["terra", "sol"].lazy.compactMap { name in models.first { $0.id.contains(name) } }.first ?? models.first
     }
 
     func arguments(model: AgentModel, effort: String?, workspace: Workspace) -> [String] {
@@ -166,6 +167,7 @@ struct Codex: Agent {
                 "-c", "permissions.assort.network={enabled=false}",
                 "--web-search", "disabled", "--model", model.id]
             + (effort.map { ["--effort", $0] } ?? [])
+            + workspace.images.map { "--image=\($0.path)" }
             + ["--output-schema", workspace.schema.path, "-o", workspace.answer.path, "-"]
     }
 
