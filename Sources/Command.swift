@@ -35,7 +35,8 @@ struct Command {
     private func run(_ process: Process) throws -> Result {
         try Task.checkCancellation()
         let stdin = Pipe(), stdout = Pipe(), stderr = Pipe()
-        process.executableURL = tool
+        // Codex restarts itself inside its sandbox, which fails if it was started through a link.
+        process.executableURL = tool.resolvingSymlinksInPath()
         process.arguments = arguments
         process.currentDirectoryURL = folder
         process.environment = Self.environment(for: tool)

@@ -62,6 +62,13 @@ import Foundation
         let echo = try await Command(tool: URL(fileURLWithPath: "/bin/cat"), input: big).run()
         check(echo.output.count == big.count, "command: copes with a lot of input and output")
 
+        let script = try mac.write("bin/real.sh", "#!/bin/sh\necho $0")
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        let link = mac.bin.appendingPathComponent("link")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: script)
+        let name = try await Command(tool: link).run()
+        check(String(decoding: name.output, as: UTF8.self).hasSuffix("/real.sh\n"), "command: runs the tool itself, not a link to it")
+
         let model = await mac.model()
         try mac.write("Desktop/a.txt", "topic: Travel")
         try mac.fault("slow")
