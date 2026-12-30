@@ -43,7 +43,7 @@ struct PanelView: View {
             }
         }
         .padding(16)
-        .frame(width: 360)
+        .frame(width: 380)
     }
 
     private var status: String {
@@ -67,7 +67,7 @@ struct PanelView: View {
 
             // Scrolls once there's too much to show.
             let cards = LazyVStack(spacing: 8) { ForEach(model.suggestions) { ReviewCard(model: model, suggestion: $0) } }
-            if model.suggestions.count > 4 { ScrollView { cards }.frame(height: 415) } else { cards }
+            if model.suggestions.count > 4 { ScrollView { cards }.frame(height: 425) } else { cards }
         }
     }
 

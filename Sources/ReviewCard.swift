@@ -48,6 +48,7 @@ struct ReviewCard: View {
             .padding(.horizontal, 8).padding(.vertical, 4)
             .background(Color.accentColor.opacity(0.13), in: Capsule())
             .accessibilityHidden(true)
+            .layoutPriority(1)
             .overlay {
                 PopUpMenu(label: "Topic: \(suggestion.topic)", choices: { model.topics.map(\.name) }, chosen: suggestion.topic) {
                     model.change(suggestion, to: $0)
@@ -55,9 +56,9 @@ struct ReviewCard: View {
             }
             .help(isNew ? "Makes a new topic. Click to choose another." : "Click to choose another topic")
 
-            if isNew { Text("New").font(.caption).foregroundStyle(.secondary) }
+            if isNew { Text("New").fixedSize().font(.caption).foregroundStyle(.secondary) }
             if suggestion.confidence < model.settings.confidence {
-                Text("Not sure").font(.caption).foregroundStyle(.orange).help("The agent is \(suggestion.confidence)% sure")
+                Text("Not sure").fixedSize().font(.caption).foregroundStyle(.orange).help("The agent is \(suggestion.confidence)% sure")
             }
         }
     }

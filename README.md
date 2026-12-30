@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/panel.png" width="402" alt="Assort's panel, with three files to review, a Sort Now button and a model menu">
+  <img src="docs/panel.png" width="422" alt="Assort's panel, with three files to review, a Sort Now button and a model menu">
 </p>
 
 Once a day, Assort asks a coding agent you already have, [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex/cli), to look at your loose files and decide where each belongs. A photo of a receipt can go to "2026 Taxes" and a boarding pass to "Travel", whatever they're called.
