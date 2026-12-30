@@ -9,9 +9,10 @@ struct AssortApp: App {
 
 /// Uses NSStatusItem rather than MenuBarExtra because MenuBarExtra can't act on a plain click.
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowDelegate {
     private lazy var model = AssortModel()
     private let popover = NSPopover()
+    private var window: NSWindow?
     private var statusItem: NSStatusItem!
     private var subscription: AnyCancellable?
     private var panelClosedAt = Date.distantPast
@@ -24,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         button.action = #selector(clicked)
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
 
-        let host = NSHostingController(rootView: PanelView(model: model, chooseFolder: chooseFolder))
+        let host = NSHostingController(rootView: PanelView(model: model, openWindow: openWindow))
         host.sizingOptions = .preferredContentSize
         popover.contentViewController = host
         popover.behavior = .transient
@@ -55,8 +56,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     func popoverDidClose(_ notification: Notification) {
         panelClosedAt = .now
-        model.saveDrafts()
     }
+
+    func windowWillClose(_ notification: Notification) { model.saveDrafts() }
 
     private func updateIcon() {
         let isOn = model.settings.isOn, waiting = model.suggestions.count
@@ -72,7 +74,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         if popover.isShown {
             popover.close()
         } else if wantsPanel || model.agents.isEmpty || !model.suggestions.isEmpty {
-            model.page = .main
             showPanel() // a click shows what needs you before it switches anything
         } else {
             model.toggle()
@@ -87,18 +88,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         popover.contentViewController?.view.window?.makeFirstResponder(nil) // so typing doesn't change a number by accident
     }
 
-    /// The panel closes while the folder chooser is open, so bring it back afterwards.
-    private func chooseFolder(_ prompt: String, _ start: URL, _ use: @escaping (URL) -> Void) {
+    /// The panel is for quick decisions; topics and settings need more room.
+    private func openWindow(_ page: AssortModel.Page) {
         popover.close()
-        let chooser = NSOpenPanel()
-        chooser.canChooseFiles = false
-        chooser.canChooseDirectories = true
-        chooser.canCreateDirectories = true
-        chooser.message = prompt
-        chooser.prompt = "Choose"
-        chooser.directoryURL = start
+        model.page = page
+        if window == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: WindowView(model: model)))
+            window.title = "Assort"
+            window.isReleasedWhenClosed = false
+            window.delegate = self
+            window.setContentSize(NSSize(width: 720, height: 560))
+            window.center()
+            window.setFrameAutosaveName("Assort")
+            self.window = window
+        }
         NSApp.activate(ignoringOtherApps: true)
-        if chooser.runModal() == .OK, let folder = chooser.url { use(folder) }
-        showPanel()
+        window?.makeKeyAndOrderFront(nil)
+        window?.makeFirstResponder(nil)
     }
 }

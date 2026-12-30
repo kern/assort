@@ -33,8 +33,13 @@ import Foundation
 
         model.page = .topics
         model.drafts["Recipes"] = "Anything to cook"
-        model.page = .main
-        check(model.topics.last?.about == "Anything to cook" && model.drafts.isEmpty, "topics: a description is saved when you leave the page")
+        model.page = .settings
+        check(model.topics.last?.about == "Anything to cook" && model.drafts.isEmpty, "topics: a description is saved when you leave the tab")
+        model.topicSearch = "cook"
+        check(model.listedTopics.map(\.name) == ["Recipes"] && model.listedTopics.first?.count == 4, "topics: can be searched, and are counted")
+        model.topicSearch = ""
+        model.topicOrder = [KeyPathComparator(\Topic.count, order: .reverse)]
+        check(model.listedTopics.map(\.name) == ["Recipes", "2026 Taxes"], "topics: can be sorted by size")
         model.describe(Topic(name: "2026 Taxes", about: ""))
         check(model.topics.first?.about == "", "topics: a description can be cleared")
     }

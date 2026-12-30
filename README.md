@@ -56,9 +56,17 @@ For each file to review, check the topic, then press ✓ to move it or ✕ to le
 
 Topics are ordinary folders in `~/Documents/Assort`. The agent uses the ones you have and suggests new ones when nothing fits.
 
-To control what goes where, open **Topics** in the panel and describe a topic in your own words, such as "W-2s, 1099s and receipts for my 2026 return". You can make a topic there before you have any files for it.
+To control what goes where, press **Topics…** in the panel and describe a topic in your own words, such as "W-2s, 1099s and receipts for my 2026 return". You can make a topic there before you have any files for it.
+
+<p align="center">
+  <img src="docs/topics.png" width="720" alt="Assort's window, listing topics with what belongs in each and how many files it has">
+</p>
+
+Double-click a topic to show it in Finder. To rename or delete one, use Finder. Its description is kept in a hidden file inside the folder, so it moves with it.
 
 ### Settings
+
+Press **Settings…** in the panel to change any of these:
 
 | Setting | Default |
 | --- | --- |
@@ -131,6 +139,7 @@ make clean   # remove build output
 | `Sources/Agent.swift` | Claude Code and Codex |
 | `Sources/Command.swift` | Finds and runs command-line tools |
 | `Sources/PanelView.swift` | The panel |
+| `Sources/WindowView.swift` | The window for topics and settings |
 | `Sources/FolderIcon.swift` | Menu bar and app icon artwork |
 | `scripts/make-icon/main.swift` | Generates the app icon |
 | `scripts/mock-agent.py` | A pretend Claude Code and Codex for testing |

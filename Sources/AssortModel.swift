@@ -29,9 +29,12 @@ final class AssortModel: ObservableObject {
     @Published private(set) var message: String?
     @Published private(set) var opensAtLogin = false
     // Kept here rather than in @State, which needs a full Xcode install to compile.
-    @Published var page = Page.main { didSet { saveDrafts() } }
+    @Published var page = Page.topics { didSet { saveDrafts() } }
     /// Topic descriptions being typed, by topic name.
     @Published var drafts: [String: String] = [:]
+    @Published var topicSearch = ""
+    @Published var topicOrder = [KeyPathComparator(\Topic.name, comparator: .localizedStandard)]
+    @Published var selectedTopics: Set<Topic.ID> = []
     @Published var newTopicName = ""
     @Published var newTopicAbout = ""
 
@@ -43,7 +46,8 @@ final class AssortModel: ObservableObject {
         var skipped: Set<String> = []
     }
 
-    enum Page { case main, topics, settings }
+    /// The window's tabs.
+    enum Page { case topics, settings }
 
     private let defaults: UserDefaults
     private let support: URL
@@ -299,6 +303,17 @@ final class AssortModel: ObservableObject {
         if topics != found { topics = found }
     }
 
+    /// The topics to list in the window, searched and sorted.
+    var listedTopics: [Topic] {
+        let search = topicSearch.trimmingCharacters(in: .whitespaces)
+        return topics.filter { search.isEmpty || $0.name.localizedStandardContains(search) || $0.about.localizedStandardContains(search) }
+            .sorted(using: topicOrder)
+    }
+
+    func showInFinder(_ names: Set<Topic.ID>) {
+        NSWorkspace.shared.activateFileViewerSelecting(names.map { settings.topics.appendingPathComponent($0) })
+    }
+
     func addTopic() {
         guard let name = Policy.topic(newTopicName, existing: topics.map(\.name)) else { return }
         let about = newTopicAbout.isEmpty ? topics.first { $0.name == name }?.about ?? "" : newTopicAbout
@@ -312,9 +327,10 @@ final class AssortModel: ObservableObject {
     }
 
     func saveDrafts() {
-        let changed = topics.compactMap { topic in drafts[topic.name].map { Topic(name: topic.name, about: $0) } }
+        guard !drafts.isEmpty else { return }
+        let changed = topics.filter { drafts[$0.name] != nil && drafts[$0.name] != $0.about }.map { Topic(name: $0.name, about: drafts[$0.name]!) }
         drafts = [:]
-        for topic in changed where !topics.contains(topic) { describe(topic) }
+        for topic in changed { describe(topic) }
     }
 
     func addSource(_ folder: URL) {

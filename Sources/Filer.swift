@@ -14,6 +14,8 @@ struct Topic: Identifiable, Hashable {
     let name: String
     /// What belongs here, in your words.
     var about = ""
+    /// How many files and folders are in it.
+    var count = 0
     var id: String { name }
 }
 
@@ -79,7 +81,8 @@ enum Filer {
             let values = try? $0.resourceValues(forKeys: keys)
             return values?.isDirectory == true && values?.isPackage == false
         }
-        .map { Topic(name: $0.lastPathComponent, about: (try? String(contentsOf: about($0), encoding: .utf8)) ?? "") }
+        .map { Topic(name: $0.lastPathComponent, about: (try? String(contentsOf: about($0), encoding: .utf8)) ?? "",
+                     count: ((try? contents(of: $0, keys: [])) ?? []).count) }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
