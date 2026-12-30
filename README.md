@@ -48,7 +48,7 @@ This builds Assort, copies it to `/Applications` and opens it. macOS asks before
 
 The icon is solid while sorting is on and an outline while it's off. A small dot means something needs you.
 
-Each file to review has a preview, its suggested topic and the reason. Press ✓ to move it or ✕ to leave it where it is. To choose another topic, click the suggested one. To open the file, click its preview.
+Each file to review has a preview, its suggested topic and the reason. Press ✓ to move it or ✕ to leave it where it is. To choose another topic or make a new one, click the suggested one. To open the file, click its preview.
 
 **Sort Now** works whether or not daily sorting is on. Set how old files must be, or use 0 for everything.
 

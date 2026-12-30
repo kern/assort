@@ -5,6 +5,7 @@ import SwiftUI
 struct ReviewCard: View {
     @ObservedObject var model: AssortModel
     let suggestion: Suggestion
+    @FocusState private var isNaming: Bool
 
     private var isNew: Bool { !model.topics.contains { $0.name == suggestion.topic } }
     private var original: String { suggestion.file.lastPathComponent }
@@ -37,7 +38,21 @@ struct ReviewCard: View {
         }
     }
 
-    private var topic: some View {
+    @ViewBuilder private var topic: some View {
+        if model.naming == suggestion.id { newTopic } else { tag }
+    }
+
+    private var newTopic: some View {
+        HStack(spacing: 6) {
+            TextField("Name the topic", text: $model.namingText)
+                .textFieldStyle(.roundedBorder).controlSize(.small).focused($isNaming)
+                .onSubmit(model.finishNaming).onExitCommand(perform: model.cancelNaming)
+                .onAppear { isNaming = true }
+            Button("Done", action: model.finishNaming).controlSize(.small)
+        }
+    }
+
+    private var tag: some View {
         HStack(spacing: 6) {
             HStack(spacing: 4) {
                 Image(systemName: isNew ? "folder.badge.plus" : "folder.fill")
@@ -50,9 +65,8 @@ struct ReviewCard: View {
             .accessibilityHidden(true)
             .layoutPriority(1)
             .overlay {
-                PopUpMenu(label: "Topic: \(suggestion.topic)", choices: { model.topics.map(\.name) }, chosen: suggestion.topic) {
-                    model.change(suggestion, to: $0)
-                }
+                PopUpMenu(label: "Topic: \(suggestion.topic)", choices: { model.topicChoices }, chosen: suggestion.topic,
+                          choose: { model.change(suggestion, to: $0) }, create: { model.startNaming(suggestion) })
             }
             .help(isNew ? "Makes a new topic. Click to choose another." : "Click to choose another topic")
 
@@ -80,6 +94,7 @@ struct PopUpMenu: NSViewRepresentable {
     let choices: () -> [String]
     let chosen: String
     let choose: (String) -> Void
+    let create: () -> Void
 
     func makeNSView(context: Context) -> Anchor { Anchor() }
     func updateNSView(_ view: Anchor, context: Context) { view.content = self }
@@ -97,6 +112,8 @@ struct PopUpMenu: NSViewRepresentable {
         private func open() {
             guard let content else { return }
             let menu = NSMenu()
+            menu.addItem(withTitle: "New Topic…", action: #selector(create), keyEquivalent: "").target = self
+            menu.addItem(.separator())
             for choice in content.choices() {
                 let item = menu.addItem(withTitle: choice, action: #selector(pick), keyEquivalent: "")
                 item.target = self
@@ -105,6 +122,7 @@ struct PopUpMenu: NSViewRepresentable {
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: isFlipped ? bounds.maxY + 4 : -4), in: self)
         }
 
+        @objc private func create() { content?.create() }
         @objc private func pick(_ item: NSMenuItem) { content?.choose(item.title) }
     }
 }

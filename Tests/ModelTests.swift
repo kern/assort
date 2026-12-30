@@ -95,6 +95,20 @@ import Foundation
         model.change(suggestion("b.txt"), to: "Recipes")
         model.accept([suggestion("b.txt")])
         check(mac.has("Documents/Assort/Recipes/b.txt"), "asking: you can pick another topic")
+        model.startNaming(suggestion("c.txt"))
+        model.finishNaming()
+        check(suggestion("c.txt").topic == "Travel" && model.naming == nil, "new topic: no name means no change")
+        model.startNaming(suggestion("c.txt"))
+        model.namingText = " Side/Projects "
+        model.finishNaming()
+        check(suggestion("c.txt").topic == "Side Projects" && model.topicChoices == ["Recipes", "Side Projects", "Travel"], "new topic: named from the menu, then offered for other files")
+        check(!mac.has("Documents/Assort/Side Projects"), "new topic: no folder until a file moves")
+        try mac.write("Desktop/e.txt", "topic: Travel")
+        await model.sortNow()?.value
+        model.startNaming(suggestion("e.txt"))
+        model.namingText = "Errands"
+        model.accept([suggestion("e.txt")])
+        check(mac.has("Documents/Assort/Errands/e.txt"), "new topic: pressing the tick uses the name being typed")
         model.dismiss(model.suggestions)
         check(mac.has("Desktop/c.txt") && model.suggestions.isEmpty, "asking: a dismissed file stays put")
 

@@ -32,6 +32,9 @@ final class AssortModel: ObservableObject {
     @Published var page = Page.topics { didSet { saveDrafts() } }
     /// Topic descriptions being typed, by topic name.
     @Published var drafts: [String: String] = [:]
+    /// The suggestion whose new topic is being named, and the name so far.
+    @Published private(set) var naming: Suggestion.ID?
+    @Published var namingText = ""
     @Published var topicSearch = ""
     @Published var topicOrder = [KeyPathComparator(\Topic.name, comparator: .localizedStandard)]
     @Published var selectedTopics: Set<Topic.ID> = []
@@ -247,7 +250,9 @@ final class AssortModel: ObservableObject {
     func accept(_ chosen: [Suggestion]) {
         var batch = Batch(date: .now)
         message = nil
-        for suggestion in chosen where suggestions.contains(where: { $0.id == suggestion.id }) { move(suggestion, in: &batch) }
+        finishNaming()
+        let ids = Set(chosen.map(\.id))
+        for suggestion in suggestions where ids.contains(suggestion.id) { move(suggestion, in: &batch) }
         finish(batch)
     }
 
@@ -263,6 +268,26 @@ final class AssortModel: ObservableObject {
         suggestions[index].topic = topic
         save()
     }
+
+    /// Topics to offer for a file: your folders, and new ones suggested for files still waiting.
+    var topicChoices: [String] {
+        Set(topics.map(\.name) + suggestions.map(\.topic)).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    func startNaming(_ suggestion: Suggestion) {
+        finishNaming()
+        (naming, namingText) = (suggestion.id, "")
+    }
+
+    /// Uses the name typed, if there is one. The folder is made when the file moves.
+    func finishNaming() {
+        if let suggestion = suggestions.first(where: { $0.id == naming }), let topic = Policy.topic(namingText, existing: topicChoices) {
+            change(suggestion, to: topic)
+        }
+        cancelNaming()
+    }
+
+    func cancelNaming() { (naming, namingText) = (nil, "") }
 
     func undo() {
         guard let batch = history.popLast() else { return }
