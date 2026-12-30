@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/panel.png" width="382" alt="Assort's panel, with three files to review, a Sort Now button and a model menu">
+  <img src="docs/panel.png" width="402" alt="Assort's panel, with three files to review, a Sort Now button and a model menu">
 </p>
 
 Once a day, Assort asks a coding agent you already have, [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex/cli), to look at your loose files and decide where each belongs. A photo of a receipt can go to "2026 Taxes" and a boarding pass to "Travel", whatever they're called.
@@ -48,7 +48,7 @@ This builds Assort, copies it to `/Applications` and opens it. macOS asks before
 
 The icon is solid while sorting is on and an outline while it's off. A small dot means something needs you.
 
-For each file to review, check the topic, then press ✓ to move it or ✕ to leave it where it is. To choose another topic, click its name.
+Each file to review has a preview, its suggested topic and the reason. Press ✓ to move it or ✕ to leave it where it is. To choose another topic, click the suggested one. To open the file, click its preview.
 
 **Sort Now** works whether or not daily sorting is on. Set how old files must be, or use 0 for everything.
 
@@ -139,6 +139,7 @@ make clean   # remove build output
 | `Sources/Agent.swift` | Claude Code and Codex |
 | `Sources/Command.swift` | Finds and runs command-line tools |
 | `Sources/PanelView.swift` | The panel |
+| `Sources/ReviewCard.swift` | A file waiting for review |
 | `Sources/WindowView.swift` | The window for topics and settings |
 | `Sources/FolderIcon.swift` | Menu bar and app icon artwork |
 | `scripts/make-icon/main.swift` | Generates the app icon |

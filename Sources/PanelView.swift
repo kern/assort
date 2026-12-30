@@ -43,7 +43,7 @@ struct PanelView: View {
             }
         }
         .padding(16)
-        .frame(width: 340)
+        .frame(width: 360)
     }
 
     private var status: String {
@@ -57,33 +57,17 @@ struct PanelView: View {
 
     private var review: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(model.suggestions.count == 1 ? "1 file to review" : "\(model.suggestions.count) files to review").font(.headline)
-            list(model.suggestions, showing: 3, height: 230) { suggestion in
-                HStack(alignment: .top, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(suggestion.file.lastPathComponent).lineLimit(1).truncationMode(.middle).help(suggestion.file.path)
-                        if suggestion.name != suggestion.file.lastPathComponent {
-                            caption("Rename to \(suggestion.name)")
-                        }
-                        Menu("\(suggestion.topic)\(model.topics.contains { $0.name == suggestion.topic } ? "" : " (new)")") {
-                            ForEach(model.topics) { topic in Button(topic.name) { model.change(suggestion, to: topic.name) } }
-                        }
-                        .menuStyle(.borderlessButton).fixedSize()
-                        caption(suggestion.reason)
-                    }
-                    Spacer(minLength: 0)
-                    Button { model.dismiss([suggestion]) } label: { Image(systemName: "xmark") }.help("Leave it where it is")
-                    Button { model.accept([suggestion]) } label: { Image(systemName: "checkmark") }.help("Move it")
-                }
-                .contextMenu {
-                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([suggestion.file]) }
-                }
-            }
             HStack {
-                Button("Move All") { model.accept(model.suggestions) }
+                Text(model.suggestions.count == 1 ? "1 file to review" : "\(model.suggestions.count) files to review").font(.headline)
+                Spacer()
                 Button("Dismiss All") { model.dismiss(model.suggestions) }
+                Button("Move All") { model.accept(model.suggestions) }.buttonStyle(.borderedProminent)
             }
             .controlSize(.small)
+
+            // Scrolls once there's too much to show.
+            let cards = LazyVStack(spacing: 8) { ForEach(model.suggestions) { ReviewCard(model: model, suggestion: $0) } }
+            if model.suggestions.count > 4 { ScrollView { cards }.frame(height: 415) } else { cards }
         }
     }
 
@@ -117,12 +101,6 @@ struct PanelView: View {
     }
 
     // MARK: Pieces
-
-    /// Scrolls once there's too much to show.
-    @ViewBuilder private func list<Item: Identifiable, Row: View>(_ items: [Item], showing count: Int, height: CGFloat, @ViewBuilder row: @escaping (Item) -> Row) -> some View {
-        let rows = VStack(alignment: .leading, spacing: 10) { ForEach(items) { row($0) } }
-        if items.count > count { ScrollView { rows.padding(.trailing, 12) }.frame(height: height) } else { rows }
-    }
 
     private func line<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         HStack {

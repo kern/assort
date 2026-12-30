@@ -22,7 +22,7 @@ build/Assort.icns: Sources/FolderIcon.swift scripts/make-icon/main.swift
 # Uses pretend agents and temporary folders, so your files and accounts are never touched.
 test:
 	mkdir -p build
-	swiftc -swift-version 5 $(filter-out Sources/AssortApp.swift Sources/PanelView.swift Sources/WindowView.swift,$(SOURCES)) $(wildcard Tests/*.swift) -o build/tests
+	swiftc -swift-version 5 $(filter-out Sources/AssortApp.swift Sources/PanelView.swift Sources/ReviewCard.swift Sources/WindowView.swift,$(SOURCES)) $(wildcard Tests/*.swift) -o build/tests
 	build/tests
 
 install: build
